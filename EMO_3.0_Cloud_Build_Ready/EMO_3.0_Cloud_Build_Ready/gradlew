@@ -1,0 +1,29 @@
+#!/usr/bin/env sh
+# EMO bootstrap launcher. Uses Gradle 8.11.1; no separately installed Gradle is required.
+set -eu
+GRADLE_VERSION="8.11.1"
+if command -v gradle >/dev/null 2>&1; then
+  INSTALLED="$(gradle --version 2>/dev/null | sed -n 's/^Gradle \([0-9][^ ]*\).*/\1/p' | head -n 1 || true)"
+  if [ "$INSTALLED" = "$GRADLE_VERSION" ]; then
+    exec gradle "$@"
+  fi
+fi
+BASE="${GRADLE_USER_HOME:-$HOME/.gradle}/emo-bootstrap"
+DIST="$BASE/gradle-$GRADLE_VERSION"
+if [ ! -x "$DIST/bin/gradle" ]; then
+  mkdir -p "$BASE"
+  TMP="$BASE/gradle-$GRADLE_VERSION-download.zip"
+  echo "Downloading Gradle $GRADLE_VERSION (first run only)..."
+  if command -v curl >/dev/null 2>&1; then
+    curl --fail --location --retry 3 --connect-timeout 20 "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip" --output "$TMP"
+  elif command -v wget >/dev/null 2>&1; then
+    wget -O "$TMP" "https://services.gradle.org/distributions/gradle-$GRADLE_VERSION-bin.zip"
+  else
+    echo "curl or wget is required to bootstrap Gradle." >&2
+    exit 1
+  fi
+  unzip -tq "$TMP" >/dev/null
+  unzip -q -o "$TMP" -d "$BASE"
+  rm -f "$TMP"
+fi
+exec "$DIST/bin/gradle" "$@"

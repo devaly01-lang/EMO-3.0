@@ -1,0 +1,10 @@
+EMO 3.0 includes the Vosk Android speech-recognition runtime and the Vosk
+small English speech model (downloaded and packaged during the cloud build).
+The Vosk model catalogue identifies vosk-model-small-en-us-0.15 as Apache
+License 2.0. See Apache-2.0.txt and https://alphacephei.com/vosk/models.
+
+EMO 3.0 also uses the Apache-2.0 LiteRT-LM Android runtime.
+https://github.com/google-ai-edge/LiteRT-LM
+
+No Gemma model weights are bundled. Gemma weights must be obtained separately
+under Google's Gemma terms: https://ai.google.dev/gemma/terms
